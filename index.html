@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet" />
+  <meta name="description" content="Un piccolo regalo digitale personale." />
+  <title>Un piccolo regalo per te</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <noscript>
+    <div class="noscript">Questo regalo ha bisogno di JavaScript per aprirsi ✨</div>
+  </noscript>
+
+  <canvas id="magicCanvas" aria-hidden="true"></canvas>
+
+  <!-- Accesso con PIN: deterrente semplice per GitHub Pages, non una protezione reale. -->
+  <section id="pinScreen" class="screen pin-screen is-visible" aria-labelledby="pinTitle">
+    <div class="soft-orb orb-one"></div>
+    <div class="soft-orb orb-two"></div>
+    <div class="pin-card glass-card">
+      <p class="eyebrow">Prima di entrare</p>
+      <h1 id="pinTitle">Questo posto è stato chiuso con cura.</h1>
+      <p class="muted">Serve un piccolo PIN per aprire il regalo.</p>
+      <form id="pinForm" class="pin-form" autocomplete="off">
+        <label class="sr-only" for="pinInput">Inserisci PIN</label>
+        <input id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN" aria-describedby="pinHint" />
+        <button class="btn primary" type="submit">Entra piano</button>
+      </form>
+      <p id="pinHint" class="tiny">Suggerimento modificabile nel file <strong>script.js</strong>.</p>
+      <p id="pinError" class="pin-error" role="alert" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- Schermata iniziale -->
+  <section id="startScreen" class="screen start-screen" aria-labelledby="startTitle">
+    <div class="gift-glow"></div>
+    <div class="glass-card opening-card">
+      <p class="eyebrow">Non aprire subito…</p>
+      <h2 id="startTitle">C’è qualcosa qui dentro per te…</h2>
+      <p class="subtitle">Ma devi aprirlo piano.</p>
+      <button id="openGiftBtn" class="btn primary pulse">Apri il regalo</button>
+    </div>
+  </section>
+
+  <!-- Sequenza d'ingresso -->
+  <section id="countdownScreen" class="screen countdown-screen" aria-live="polite">
+    <div class="countdown-lines">
+      <p class="count-line" data-step="0">3 cose che volevo dirti…</p>
+      <p class="count-line" data-step="1">2 sorrisi che mi hai già regalato…</p>
+      <p class="count-line" data-step="2">1 persona speciale: tu.</p>
+    </div>
+    <h1 id="birthdayTitle" class="birthday-title" aria-label="Buon compleanno"></h1>
+  </section>
+
+  <main id="siteContent" class="site-content" aria-label="Regalo di compleanno">
+    <header class="topbar">
+      <button id="nightToggle" class="icon-btn" type="button" aria-label="Attiva modalità notte">☾</button>
+      <button id="musicBtn" class="magic-music-btn" type="button">Premi qui per aggiungere un po’ di magia</button>
+    </header>
+
+    <audio id="softMusic" preload="none" loop>
+      <source src="assets/musica.mp3" type="audio/mpeg" />
+    </audio>
+
+    <section class="section hero-section reveal-section">
+      <div class="hero-copy">
+        <p class="eyebrow">Un piccolo viaggio</p>
+        <h2>Oggi non volevo regalarti una cosa qualsiasi.</h2>
+        <p>Volevo lasciarti un posto gentile, fatto di dettagli, parole leggere e piccoli sorrisi.</p>
+      </div>
+      <div class="hero-token" aria-hidden="true">
+        <span>G</span>
+      </div>
+      <button id="surpriseRunner" class="runner-btn" type="button">toccami se riesci ✨</button>
+    </section>
+
+    <section id="messageSection" class="section message-section reveal-section">
+      <p class="eyebrow">Una cosa sincera</p>
+      <h2>Un pensiero per te</h2>
+      <article id="mainLetter" class="letter-card"></article>
+    </section>
+
+    <section class="section timeline-section reveal-section">
+      <p class="eyebrow">Piccoli istanti</p>
+      <h2>Una timeline leggera</h2>
+      <div id="timeline" class="timeline"></div>
+    </section>
+
+    <section id="gallerySection" class="section gallery-section reveal-section">
+      <div class="section-heading">
+        <p class="eyebrow">Ricordi da scoprire</p>
+        <h2>Alcuni momenti, uno alla volta</h2>
+        <p class="muted">Tocca una polaroid per girarla e leggere il pensiero nascosto.</p>
+      </div>
+      <div id="photoGallery" class="polaroid-grid"></div>
+      <button id="unlockPhotoBtn" class="btn secondary" type="button">Sblocca un altro ricordo</button>
+    </section>
+
+    <section id="thingsSection" class="section things-section reveal-section">
+      <p class="eyebrow">Dettagli che restano</p>
+      <h2>Piccole cose di te che mi sono rimaste addosso</h2>
+      <div id="thingsGrid" class="things-grid"></div>
+    </section>
+
+    <section class="section notes-section reveal-section">
+      <p class="eyebrow">Bigliettini</p>
+      <h2>Apri un pensiero</h2>
+      <div id="notesGrid" class="notes-grid"></div>
+    </section>
+
+    <section class="section quiz-section reveal-section">
+      <p class="eyebrow">Mini quiz dolce</p>
+      <h2>Una domanda facile facile</h2>
+      <div id="quizCard" class="quiz-card glass-card">
+        <p id="quizQuestion"></p>
+        <div id="quizAnswers" class="quiz-answers"></div>
+        <p id="quizFeedback" class="quiz-feedback" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="heartGame" class="section heart-game-section reveal-section">
+      <p class="eyebrow">Mini gioco</p>
+      <h2>Trova i cuori nascosti</h2>
+      <p class="muted">Ci sono <span id="heartTotal">5</span> piccoli cuori nascosti qui sotto. Ogni cuore sblocca un pezzetto di frase.</p>
+      <div id="heartPlayground" class="heart-playground"></div>
+      <p id="heartProgress" class="heart-progress">0 cuori trovati</p>
+      <div id="heartFinalMessage" class="heart-final-message"></div>
+    </section>
+
+    <section class="section hidden-scroll-section reveal-section">
+      <p class="eyebrow">Quasi invisibile</p>
+      <h2>Messaggi nascosti nello scroll</h2>
+      <p class="muted">Alcune parole compaiono solo quando arrivi nel punto giusto.</p>
+      <div id="scrollSecrets" class="scroll-secrets"></div>
+    </section>
+
+    <section id="finalLetterSection" class="section final-letter-section reveal-section">
+      <p class="eyebrow">Ultima cosa, promesso.</p>
+      <h2>Una busta per te</h2>
+      <button id="envelope" class="envelope" type="button" aria-label="Apri la busta finale">
+        <span class="envelope-flap"></span>
+        <span class="envelope-body"></span>
+        <span class="envelope-letter">Per te</span>
+      </button>
+      <article id="finalLetter" class="final-letter glass-card" aria-live="polite"></article>
+    </section>
+
+    <section id="finale" class="section finale-section reveal-section">
+      <div class="finale-card glass-card">
+        <p class="handwritten">Buon compleanno, <span data-name>Giada</span>.</p>
+        <h2>Oggi il mondo ha un motivo in più per essere bello.</h2>
+        <button id="finalMagicBtn" class="btn primary" type="button">Aggiungi la magia finale</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
